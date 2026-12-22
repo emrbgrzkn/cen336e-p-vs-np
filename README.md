@@ -1,27 +1,60 @@
 # P vs NP — CEN336E Project 3
 
-**Name:**
-**Student ID:**
-**Side I am attempting:**  ☐ P = NP   ☐ P ≠ NP
-**Attack route (handout §7):**
+**Name:** Emir Buğra Özkan
+**Student ID:** 820210319
+**Side I am attempting:**  ☒ P = NP   ☐ P ≠ NP
+**Attack route (handout §7):** Route 4, build a fast solver. My solver is
+*bounded-width resolution*, the method that makes 2-SAT polynomial, pushed to 3-SAT.
 
 ## The statement I am trying to prove
 
-> Write the formal statement here, with its quantifiers and your model of
-> computation. One or two sentences. Fill this in on day one — it is your
-> first commit.
+> **P = NP**, in the form: there exist a deterministic multitape Turing machine
+> *M* and a constant *c* ∈ ℕ such that for **every** input *x* ∈ {0,1}\*, *M* halts
+> on *x* within *c·|x|^c + c* steps, and *M* accepts *x* **if and only if** *x*
+> encodes a satisfiable 3-CNF formula.
+>
+> Quantifier order: ∃*M* ∃*c* ∀*x*. Because 3-SAT is NP-complete (Cook 1971,
+> Levin 1973; Karp 1972), this statement implies NP ⊆ P, i.e. P = NP.
+
+**Model of computation.** Deterministic multitape Turing machine. My code is
+Python, which models a random-access machine; a RAM with logarithmic-size words
+and a multitape TM simulate each other with polynomial overhead, so a
+polynomial bound proved for one holds for the other.
+
+**My candidate for *M*.** Algorithm A₃: take the clauses of *F*, add every
+resolvent that has **at most 3 literals**, repeat until nothing new appears,
+and answer UNSAT exactly when the empty clause □ has been derived. For a fixed
+width bound this closure has polynomially many clauses, so A₃ runs in
+polynomial time. What has to be proved is that it is **correct**.
+
+**The lemma that carries the whole attempt (Lemma 5 in `PROOF_ATTEMPT.md`):**
+for every 3-CNF formula *F*, if *F* is unsatisfiable then □ ∈ Cl₃(*F*), where
+Cl₃(*F*) is the width-3 resolution closure.
+
+**What would refute it.** A single unsatisfiable 3-CNF formula *F* with
+□ ∉ Cl₃(*F*). On that formula A₃ answers SAT, which is wrong. (A refutation of
+the attempt is not a refutation of P = NP itself; that would be a proof of
+P ≠ NP.)
 
 ## Why I chose this side
 
-> One paragraph.
+Like most people who work on this, I expect P ≠ NP. I still chose P = NP,
+because that side is *existential*: I have to exhibit one algorithm, and an
+algorithm can be run, measured and broken on concrete inputs, whereas a lower
+bound against *all* algorithms cannot be tested by any experiment. My starting
+point is 2-SAT. 2-SAT is in P for a very specific reason: resolving two clauses
+of width ≤ 2 never produces a clause wider than 2, so the full resolution
+closure stays polynomially small. I want to find out precisely where this
+argument stops working when clauses have three literals, and whether any repair
+of it can keep the running time polynomial.
 
 ## Where things stand
 
 | | |
 |---|---|
-| Current status | *in progress / attempt failed at Lemma n / abandoned route, switched to …* |
-| Main gap | *one line: the step I cannot justify* |
-| Last updated | |
+| Current status | in progress: side, route and statement fixed; attempt being drafted |
+| Main gap | not yet isolated |
+| Last updated | 2026-12-22 |
 
 ## How to reproduce my results
 
@@ -31,7 +64,7 @@ python experiments/dpll.py --sweep --n 30 --out results/sweep_30.json
 python experiments/dpll.py --scale --ratio 4.26 --out results/scale.json
 ```
 
-> Add one line per figure in your report: which command produced it.
+> One line per figure in the report will be added here as the experiments are written.
 > Python 3.10+; no third-party packages required (matplotlib only for plots).
 
 ## Files
