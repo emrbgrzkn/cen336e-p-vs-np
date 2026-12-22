@@ -52,8 +52,8 @@ of it can keep the running time polynomial.
 
 | | |
 |---|---|
-| Current status | in progress: side, route and statement fixed; attempt being drafted |
-| Main gap | not yet isolated |
+| Current status | attempt failed at Lemma 5 (GAP 1 and GAP 2 refuted); now testing repairs with larger width |
+| Main gap | a width-4 resolvent blocks the greedy argument; *F*₅ (5 variables) and Tseitin(K₄) are unsatisfiable, yet A₃ derives nothing from them |
 | Last updated | 2026-12-22 |
 
 ## How to reproduce my results
@@ -64,8 +64,17 @@ python experiments/dpll.py --sweep --n 30 --out results/sweep_30.json
 python experiments/dpll.py --scale --ratio 4.26 --out results/scale.json
 ```
 
-> One line per figure in the report will be added here as the experiments are written.
-> Python 3.10+; no third-party packages required (matplotlib only for plots).
+My experiments (Python 3.10+, standard library only):
+
+```
+python experiments/width_resolution.py --demo                     # A_k on 2-SAT, 3-SAT and Tseitin(K4)
+python experiments/check_closure.py --trials 1500                 # fast closure = slow reference closure
+python experiments/cex_lemma5.py --out results/cex_lemma5.json    # claims 3-4 checked; both counterexamples
+python experiments/min_counterexample.py --n 4 5 --out results/min_counterexample.json   # smallest n = 5
+```
+
+> One line per figure in the report will be added here as the figures are made.
+> matplotlib is needed only for plotting.
 
 ## Files
 

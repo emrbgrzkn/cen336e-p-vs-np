@@ -30,6 +30,20 @@ HEAWOOD = ([(i, (i + 1) % 14) for i in range(14)]
 NAMED = {"K4": K4, "K3,3": K33, "prism": PRISM, "cube": CUBE,
          "Petersen": PETERSEN, "Heawood": HEAWOOD}
 
+# F5: the 5-variable counterexample to Lemma 5 found by min_counterexample.py
+# (results/min_counterexample.json).  Two clauses on each of the 10 triples of
+# {1,..,5}.  Read as constraints:
+#   x1 = x2  forces x3 = x4 = x5 = x1          (triples 123, 124, 125)
+#   x3 = x4, x3 = x5 or x4 = x5  force x1 = x2 = that value   (the other six
+#   triples containing 1 or 2)
+#   x3, x4, x5 are not all equal                (triple 345)
+# Unsatisfiable: two of x3, x4, x5 are equal, so x1 = x2 equals them, so all
+# five are equal, contradicting the last line.
+F5 = [(-1, -2, 3), (1, 2, -3), (-1, -2, 4), (1, 2, -4), (-1, -2, 5), (1, 2, -5),
+      (-1, 3, 4), (1, -3, -4), (-1, 3, 5), (1, -3, -5), (-1, 4, 5), (1, -4, -5),
+      (-2, 3, 4), (2, -3, -4), (-2, 3, 5), (2, -3, -5), (-2, 4, 5), (2, -4, -5),
+      (-3, -4, -5), (3, 4, 5)]
+
 
 def normalise(edges):
     return sorted({(min(a, b), max(a, b)) for a, b in edges})

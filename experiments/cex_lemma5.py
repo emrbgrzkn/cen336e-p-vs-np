@@ -8,11 +8,11 @@ Part A  checks the proved claims on random small inputs (they could have failed
           Claim 4: A_3 is correct on width-3 CNF with at most 4 variables
                    (exhaustive for 3 variables, random for 4).
 Part B  random search for a counterexample to Lemma 5 with 5 and 6 variables.
-Part C  the counterexample Tseitin(K4): unsatisfiable, but the empty clause is
-        not in its width-3 closure.  Also checks that it is minimally
-        unsatisfiable, that G gets stuck for every one of the 6! variable
-        orders (so GAP 2 cannot be closed by choosing an order), and records
-        the width-4 obstruction that GAP 1 is about.
+Part C  the two counterexamples: Tseitin(K4) (6 variables) and F5 (5 variables,
+        found by min_counterexample.py).  For each: unsatisfiable, minimally
+        unsatisfiable, the empty clause is not in the width-3 closure, G gets
+        stuck for every variable order (so GAP 2 cannot be closed by choosing an
+        order), and the width-4 obstruction that GAP 1 is about.
 
 Deterministic: the same seed gives the same formulas.  Standard library only.
 """
@@ -25,7 +25,7 @@ import random
 import time
 from pathlib import Path
 
-from cnf_families import K4, tseitin
+from cnf_families import F5, K4, tseitin
 from width_resolution import A, Closure, brute_force_sat, decode, satisfies, show
 
 ALL_SIGNS3 = list(itertools.product((1, -1), repeat=3))
@@ -130,31 +130,24 @@ def part_b(rng, trials_per_n):
     return out
 
 
-def part_c():
-    f, n, var = tseitin(K4, odd_vertex=0)
-    out = dict(graph="K4", variables=n, clauses=len(f),
-               edge_of_variable={v: list(e) for e, v in var.items()},
-               formula=[list(c) for c in f])
+def part_c(name, f, n):
+    out = dict(name=name, variables=n, clauses=len(f), formula=[list(c) for c in f])
     out["unsatisfiable_by_brute_force"] = brute_force_sat(f, n) is None
     cl3 = Closure(f, 3, stop_at_empty=False)
     out["closure3"] = cl3.stats()
     out["closure3_equals_F"] = cl3.S == {sum(1 << (2 * (abs(l) - 1) + (l < 0)) for l in c) for c in f}
     out["minimally_unsatisfiable"] = all(brute_force_sat(f[:i] + f[i + 1:], n) is not None
                                          for i in range(len(f)))
-    # G for every order of the 6 variables
-    stuck_widths = {}
+    # G for every order of the variables
+    stuck = {}
     example = None
     for order in itertools.permutations(range(1, n + 1)):
-        r = A(f, n, 3, order)
-        ob = r["obstruction"]
-        if ob is None:
-            stuck_widths["not stuck"] = stuck_widths.get("not stuck", 0) + 1
-            continue
-        key = f"stuck, |R| = {ob['R_width']}, R in Cl3 = {ob['R_in_closure']}"
-        stuck_widths[key] = stuck_widths.get(key, 0) + 1
-        if example is None:
+        ob = A(f, n, 3, order)["obstruction"]
+        key = "not stuck" if ob is None else f"stuck, |R| = {ob['R_width']}, R in Cl3 = {ob['R_in_closure']}"
+        stuck[key] = stuck.get(key, 0) + 1
+        if example is None and ob is not None:
             example = ob
-    out["greedy_over_all_orders"] = stuck_widths
+    out["greedy_over_all_orders"] = stuck
     out["example_obstruction"] = example
     out["A4_answer"] = A(f, n, 4)["answer"]
     return out
@@ -183,20 +176,25 @@ def main(argv=None):
         if val["smallest_counterexample"]:
             print("     smallest:", val["smallest_counterexample"])
 
-    print("Part C: Tseitin(K4)")
-    c = result["C"] = part_c()
-    print(f"  {c['variables']} variables, {c['clauses']} clauses, "
-          f"unsatisfiable: {c['unsatisfiable_by_brute_force']}, "
-          f"minimally unsatisfiable: {c['minimally_unsatisfiable']}")
-    print(f"  width-3 closure: {c['closure3']['clauses']} clauses, empty clause derived: "
-          f"{c['closure3']['has_empty']}, closure = F itself: {c['closure3_equals_F']}")
-    print(f"  resolvents formed: {c['closure3']['resolutions']}, "
-          f"discarded as too wide: {c['closure3']['discarded_too_wide']}")
-    print("  G over all 720 variable orders:", c["greedy_over_all_orders"])
-    ob = c["example_obstruction"]
-    print(f"  example: stuck at x{ob['stuck_at']}, rho = {ob['rho']}")
-    print(f"           E0 = {ob['E0']}, E1 = {ob['E1']}, resolvent R = {ob['R']} (width {ob['R_width']})")
-    print("  A_4 on the same formula:", c["A4_answer"])
+    fk, nk, _ = tseitin(K4, odd_vertex=0)
+    result["C"] = {}
+    for name, f, n in (("Tseitin(K4)", fk, nk), ("F5", F5, 5)):
+        print("Part C:", name)
+        c = result["C"][name] = part_c(name, f, n)
+        print(f"  {c['variables']} variables, {c['clauses']} clauses, "
+              f"unsatisfiable: {c['unsatisfiable_by_brute_force']}, "
+              f"minimally unsatisfiable: {c['minimally_unsatisfiable']}")
+        print(f"  width-3 closure: {c['closure3']['clauses']} clauses, empty clause derived: "
+              f"{c['closure3']['has_empty']}, closure = F itself: {c['closure3_equals_F']}")
+        print(f"  resolvents formed: {c['closure3']['resolutions']}, "
+              f"discarded as too wide: {c['closure3']['discarded_too_wide']}")
+        print(f"  G over all {sum(c['greedy_over_all_orders'].values())} variable orders:",
+              c["greedy_over_all_orders"])
+        ob = c["example_obstruction"]
+        print(f"  example: stuck at x{ob['stuck_at']}, rho = {ob['rho']}")
+        print(f"           E0 = {ob['E0']}, E1 = {ob['E1']}, resolvent R = {ob['R']} "
+              f"(width {ob['R_width']})")
+        print("  A_4 on the same formula:", c["A4_answer"])
 
     if a.out:
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
