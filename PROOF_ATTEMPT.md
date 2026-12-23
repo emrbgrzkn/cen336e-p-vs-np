@@ -169,3 +169,87 @@ Karp's reductions, P = NP.
 This is a conditional. Lemma 5 is **not** proved: it depends on (5a) or (5b),
 and I could prove neither. What happens to them is recorded in
 `GAP_ANALYSIS.md`.
+
+## 4. Repairs (added 2026-12-23)
+
+GAP 1 and GAP 2 are refuted (see `GAP_ANALYSIS.md`). Both counterexamples are
+refuted by A₄, so the obvious repair is to let the width grow.
+
+### Algorithm A\* (adaptive width)
+For *k* = 3, 4, …, *n*: compute Cl_k(F). If □ ∈ Cl_k(F), answer **UNSAT**.
+Otherwise run G against Cl_k(F); if G finishes, answer **SAT** with its
+assignment. If it gets stuck, go on to *k* + 1.
+
+### Claim 6 (A\* is correct and always halts).
+*Proof.* An UNSAT answer is correct by Claim 2. A SAT answer comes with a total
+assignment that falsifies no clause of Cl_k(F). Every clause of *F* has width
+≤ 3 ≤ *k*, so *F* ⊆ Cl_k(F) and the assignment satisfies *F*. A\* halts at the
+latest at *k* = *n*. There the resolvent at step (★) has |*R*| ≤ |ρ| ≤ *n* − 1 < *k*,
+so G cannot get stuck unless □ ∈ Cl_n(F), and one of the two exits is taken. ∎
+
+**Running time.** If A\* stops at width *k*\*, it has spent
+Σ_{k ≤ k\*} O(k·N_k(n)²) = n^{O(k\*)} steps (Claim 1). On an **unsatisfiable**
+*F*, G never finishes, so A\* stops exactly at the **resolution width**
+
+w(F) := the least *k* with □ ∈ Cl_k(F)
+     = the least width of a resolution refutation of *F*.
+
+The two definitions agree: a refutation of width ≤ *k* uses only clauses of
+width ≤ *k*, and all of those lie in Cl_k(F). So A\* is polynomial on
+unsatisfiable inputs exactly when w(F) is bounded by a constant. Everything now
+rests on one lemma.
+
+### Lemma 8 (the repaired crux).
+There is a constant *k*₀ such that w(F) ≤ *k*₀ for **every** unsatisfiable 3-CNF *F*.
+
+If Lemma 8 held, A_{k₀} would decide 3-SAT in time O(n^{2k₀}) (Claims 1 and 2
+plus Lemma 8). A satisfying assignment could then be found by self-reduction:
+fix *x*₁ = 0, ask A_{k₀} whether the simplified formula is still satisfiable,
+otherwise fix *x*₁ = 1, and continue (*n* + 1 calls). That would give
+3-SAT ∈ P and P = NP.
+
+### Claim 7 (an upper bound on w through elimination).
+Let *F* be an unsatisfiable CNF with clauses of width ≤ 3, and π any order of
+its variables. Then w(F) ≤ max(3, iw_π(F)), where iw_π(F), the *induced width*
+of π, is the largest number of neighbours a variable has when it is eliminated
+from the primal graph of *F* (variables adjacent ⟺ they share a clause) and its
+neighbours are joined into a clique. Minimising over π: w(F) ≤ max(3, tw(F)),
+where tw(F) is the treewidth of the primal graph.
+
+*Proof.* Run Davis–Putnam elimination (Davis & Putnam 1960) in the order π:
+replace all clauses containing *x* by all their non-tautological resolvents on
+*x*. Invariant: the variables of every current clause form a clique in the
+current graph. It holds at the start (primal graph). Every clause containing
+*x* then has its variables in {*x*} ∪ N(*x*), so every resolvent on *x* has
+its variables in N(*x*). The elimination step turns N(*x*) into a clique,
+which keeps the invariant, and every resolvent has width ≤ |N(*x*)| ≤ iw_π(F).
+Elimination preserves satisfiability, so for unsatisfiable *F* it ends with □.
+Every step is a resolution step, so this is a refutation of width
+≤ max(3, iw_π(F)). ∎
+(Checked in code: `dp_eliminate` and `min_fill_order` in `width_resolution.py`.)
+
+### Proof attempt of Lemma 8.
+By Claim 7, and because a refutation of a subformula is a refutation of *F*,
+it would suffice to show:
+
+> **(8a)** every unsatisfiable 3-CNF *F* contains an unsatisfiable subformula
+> *F*′ ⊆ *F* whose primal graph has treewidth < *k*₀.
+
+Then w(F) ≤ w(F′) ≤ max(3, tw(F′)) ≤ *k*₀.
+
+The argument I hoped for: every clause touches only three variables, so a
+contradiction should always have a *local* reason, i.e. a part of the formula
+that is tree-like up to a bounded width. A formula in which every
+unsatisfiable part is "globally tangled" seems too spread out to be
+contradictory.
+
+> **[GAP 3]** "Every contradiction has a local reason" is a restatement of
+> (8a), not a proof of it. I have no argument for (8a). Note also that even if
+> (8a) failed, Lemma 8 could still be true, because Claim 7 is only an upper
+> bound on w(F). To refute the repaired attempt one has to attack **Lemma 8
+> itself**, i.e. show that w(F) is unbounded, not just that the treewidth is.
+> Carried into GAP_ANALYSIS.md.
+
+### What would follow.
+If Lemma 8 held, P = NP, with an O(n^{2k₀}) algorithm for 3-SAT. It is not
+proved; it depends on (8a), which I could not prove.
