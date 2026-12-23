@@ -131,23 +131,49 @@ def xor_system(edges, odd_vertex=0):
 
 def edge_expansion(edges) -> int:
     """e(G) of Ben-Sasson & Wigderson (2001): the minimum number of edges leaving a
-    vertex set S with |V|/3 <= |S| <= 2|V|/3.  Brute force over all subsets, so
-    only for small graphs (|V| <= ~22).  Their Theorem: any resolution refutation
-    of Tseitin(G) contains a clause of width >= e(G)."""
+    vertex set S with |V|/3 <= |S| <= 2|V|/3.  Their theorem: every resolution
+    refutation of Tseitin(G) (G connected, odd total charge) contains a clause of
+    width >= e(G).
+
+    Exact, by visiting all 2^|V| vertex sets in Gray-code order: consecutive sets
+    differ in one vertex v, so the cut changes by deg(v) - 2|N(v) & S| (adding v)
+    or by 2|N(v) & S| - deg(v) (removing v).  Fine up to |V| ~ 24."""
     vs = vertices(edges)
     idx = {v: i for i, v in enumerate(vs)}
     V = len(vs)
+    nbr = [0] * V
+    for a, b in normalise(edges):
+        nbr[idx[a]] |= 1 << idx[b]
+        nbr[idx[b]] |= 1 << idx[a]
+    deg = [m.bit_count() for m in nbr]
     lo, hi = -(-V // 3), (2 * V) // 3          # ceil(V/3) .. floor(2V/3)
-    emask = [(1 << idx[a]) | (1 << idx[b]) for a, b in edges]
+    S = cut = size = 0
+    best = None
+    for i in range(1, 1 << V):
+        v = (i & -i).bit_length() - 1          # the vertex that enters or leaves S
+        inside = (nbr[v] & S).bit_count()
+        if S >> v & 1:
+            cut += 2 * inside - deg[v]
+            size -= 1
+        else:
+            cut += deg[v] - 2 * inside
+            size += 1
+        S ^= 1 << v
+        if lo <= size <= hi and (best is None or cut < best):
+            best = cut
+    return best
+
+
+def edge_expansion_slow(edges) -> int:
+    """The same quantity by direct counting over all subsets (for checking)."""
+    vs = vertices(edges)
+    idx = {v: i for i, v in enumerate(vs)}
+    V = len(vs)
+    lo, hi = -(-V // 3), (2 * V) // 3
+    emask = [(1 << idx[a]) | (1 << idx[b]) for a, b in normalise(edges)]
     best = None
     for S in range(1, 1 << V):
-        size = S.bit_count()
-        if size < lo or size > hi:
-            continue
-        cut = 0
-        for m in emask:
-            if (S & m) and (S & m) != m:
-                cut += 1
-        if best is None or cut < best:
-            best = cut
+        if lo <= S.bit_count() <= hi:
+            cut = sum(1 for m in emask if (S & m) and (S & m) != m)
+            best = cut if best is None else min(best, cut)
     return best

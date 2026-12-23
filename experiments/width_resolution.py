@@ -16,6 +16,7 @@ Only the standard library is used.  Needs Python 3.10+ (int.bit_count).
 from __future__ import annotations
 
 import argparse
+import heapq
 import time
 from collections import deque
 
@@ -131,6 +132,139 @@ class Closure:
         return dict(k=self.k, clauses=len(self.S), has_empty=self.has_empty,
                     resolutions=self.resolutions, discarded_too_wide=self.too_wide,
                     limit_hit=self.limit_hit, seconds=round(self.seconds, 4))
+
+
+# ---------------------------------------------------------------------------
+# faster decision version: is the empty clause in Cl_k(F)?
+# ---------------------------------------------------------------------------
+def refutable(formula, k: int, limit: int | None = None, seconds: float | None = None):
+    """Decide whether the empty clause is in Cl_k(F).  Same answer as
+    Closure(formula, k).has_empty, but much faster on larger inputs because
+      1. each pair of clauses is resolved once (given-clause loop: a clause is
+         resolved only against clauses that were processed before it);
+      2. the narrowest clause is processed first;
+      3. a clause that contains an already kept clause is dropped (forward
+         subsumption).
+    Why 3 does not change the answer: if s is a subset of c, then every
+    resolvent of c either contains s, or contains the resolvent of s on the same
+    variable, which is no wider.  By induction every clause of Cl_k(F) contains
+    some processed clause, so if the empty clause is in Cl_k(F) it is processed.
+    check_closure.py compares the two versions on random formulas.
+
+    Returns (True / False / None, stats); None = clause limit or time limit hit.
+    """
+    t0 = time.perf_counter()
+    kept: set[int] = set()
+    processed: dict[int, list[int]] = {}       # literal bit -> processed clauses containing it
+    heap: list[tuple[int, int, int]] = []
+    counter = 0
+    resolutions = 0
+    n_processed = 0
+
+    def subsumed(c: int, proper: bool) -> bool:
+        sub = c if not proper else (c - 1) & c
+        while True:
+            if sub in kept and (sub != c or not proper):
+                return True
+            if sub == 0:
+                return False
+            sub = (sub - 1) & c
+
+    def stats(answer):
+        return dict(k=k, answer=answer, kept=len(kept), processed=n_processed,
+                    resolutions=resolutions, seconds=round(time.perf_counter() - t0, 3))
+
+    for clause in formula:
+        c = encode(clause)
+        if is_tautology(c) or c.bit_count() > k or subsumed(c, proper=False):
+            continue
+        if c == 0:
+            return True, stats(True)
+        kept.add(c)
+        heapq.heappush(heap, (c.bit_count(), counter, c))
+        counter += 1
+    while heap:
+        _, _, c = heapq.heappop(heap)
+        if subsumed(c, proper=True):
+            continue
+        for b in bits(c):
+            for d in processed.get(b ^ 1, ()):
+                resolutions += 1
+                r = (c & ~(1 << b)) | (d & ~(1 << (b ^ 1)))
+                if r.bit_count() > k or is_tautology(r) or subsumed(r, proper=False):
+                    continue
+                if r == 0:
+                    return True, stats(True)
+                kept.add(r)
+                heapq.heappush(heap, (r.bit_count(), counter, r))
+                counter += 1
+        for b in bits(c):
+            processed.setdefault(b, []).append(c)
+        n_processed += 1
+        if (limit is not None and len(kept) > limit) or \
+           (seconds is not None and time.perf_counter() - t0 > seconds):
+            return None, stats(None)
+    return False, stats(False)
+
+
+# ---------------------------------------------------------------------------
+# an upper bound on the width: Davis-Putnam elimination (Claim 7)
+# ---------------------------------------------------------------------------
+def primal_graph(formula) -> dict[int, set[int]]:
+    """Variables are vertices; two variables are adjacent if they occur together
+    in some clause."""
+    adj: dict[int, set[int]] = {}
+    for c in formula:
+        vs = {abs(l) for l in c}
+        for v in vs:
+            adj.setdefault(v, set()).update(vs - {v})
+    return adj
+
+
+def min_fill_order(adj: dict[int, set[int]]):
+    """Elimination order chosen greedily: next eliminate the variable whose
+    neighbours need the fewest new edges to become a clique (ties: fewest
+    neighbours).  Returns (order, induced width), where the induced width is the
+    largest number of neighbours a variable has when it is eliminated.  The
+    induced width of any order is an upper bound on the treewidth."""
+    g = {v: set(ns) for v, ns in adj.items()}
+    order, width = [], 0
+    while g:
+        def fill(v):
+            ns = list(g[v])
+            return sum(1 for i in range(len(ns)) for j in range(i + 1, len(ns)) if ns[j] not in g[ns[i]])
+        v = min(g, key=lambda u: (fill(u), len(g[u]), u))
+        ns = g.pop(v)
+        width = max(width, len(ns))
+        for a in ns:
+            g[a].discard(v)
+            g[a].update(ns - {a})
+        order.append(v)
+    return order, width
+
+
+def dp_eliminate(formula, order):
+    """Davis-Putnam: eliminate the variables in the given order, replacing all
+    clauses on x by all their non-tautological resolvents on x.  Returns
+    (empty clause derived?, widest clause ever present).  Every step is a
+    resolution step, so this is a resolution refutation when the formula is
+    unsatisfiable, of width <= max(initial width, induced width of the order)."""
+    clauses = {encode(c) for c in formula if not is_tautology(encode(c))}
+    widest = max((c.bit_count() for c in clauses), default=0)
+    for v in order:
+        pb, nb = 1 << lit_bit(v), 1 << lit_bit(-v)
+        pos = [c for c in clauses if c & pb]
+        neg = [c for c in clauses if c & nb]
+        clauses -= set(pos) | set(neg)
+        for c in pos:
+            for d in neg:
+                r = (c & ~pb) | (d & ~nb)
+                if not is_tautology(r):
+                    if r == 0:
+                        return True, widest
+                    clauses.add(r)
+                    widest = max(widest, r.bit_count())
+    return 0 in clauses, widest
 
 
 # ---------------------------------------------------------------------------
