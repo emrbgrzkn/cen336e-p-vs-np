@@ -1,8 +1,9 @@
 # Gap analysis — where my attempt breaks
 
 > For every **[GAP n]** in PROOF_ATTEMPT.md: what is assumed, why it does not
-> follow, and the evidence. Status on 2026-12-22: GAP 1 and GAP 2 are refuted;
-> the repairs (larger width) are the next thing to test.
+> follow, and the evidence. Status on 2026-12-23: GAP 1, GAP 2 and GAP 3 are
+> refuted. The repaired algorithm A\* is correct but needs width Ω(n), and
+> hence time 2^Ω(n), on Tseitin formulas of expanders.
 
 ## GAP 1 — the width-4 resolvent
 
@@ -71,8 +72,7 @@ true and says nothing about the second.
   "confirmed" on ~5900 instances. Counterexamples exist but are rare and
   structured. This is failure pattern 10 of the handout in its purest form:
   many small cases are not all cases.
-- [ ] measurement: next step, does any fixed width *k* work? (Tseitin formulas on
-  larger graphs; Ben-Sasson–Wigderson's *e*(G).)
+- [x] measurement: no fixed width works either. See GAP 3.
 - [ ] barrier argument: see the section below (to be written).
 
 **Scripts that demonstrate it:** `experiments/cex_lemma5.py` (part C, both
@@ -107,6 +107,80 @@ Choosing the order cannot help on such formulas.
 
 ---
 
+## GAP 3 — "every contradiction has a local reason" (Lemma 8 and (8a))
+
+**The step.**
+
+> **Lemma 8.** There is a constant *k*₀ such that w(F) ≤ *k*₀ for every
+> unsatisfiable 3-CNF *F*. […] **(8a)** every unsatisfiable 3-CNF *F*
+> contains an unsatisfiable subformula *F*′ ⊆ *F* whose primal graph has
+> treewidth < *k*₀.
+
+**What it silently assumes.** That unsatisfiability can always be certified by
+reasoning that never keeps more than a constant number of variables in view
+at once. Behind that is the intuition that clauses of three literals can only
+produce *local* contradictions.
+
+**Why it does not follow; in fact it is false.** Lemma 8 itself is false, not
+just unproved. Two published theorems refute it:
+
+1. **Ben-Sasson & Wigderson (2001).** If *G* is connected and its total charge
+   is odd, every resolution refutation of Tseitin(*G*) contains a clause of
+   width ≥ *e*(G). Here *e*(G) is the fewest edges leaving a vertex set *S* with
+   |V|/3 ≤ |S| ≤ 2|V|/3.
+2. **Bollobás (1988).** With probability → 1, a random 3-regular graph has
+   edge-isoperimetric number at least a constant *c* > 0 (his bound gives
+   *c* ≈ 0.18). Every set of *u* ≤ |V|/2 vertices sends out ≥ *c·u* edges, so
+   *e*(G) ≥ *c*·|V|/3.
+
+For a 3-regular *G*, Tseitin(*G*) is a 3-CNF with *n* = 3|V|/2 variables and
+4|V| clauses. On this infinite family w(F) ≥ (2c/9)·n, which grows linearly,
+so no constant *k*₀ exists. (8a) fails on the same family: if *F*′ ⊆ *F* is
+unsatisfiable, then w(F′) ≥ w(F) ≥ e(G), because a refutation of *F*′ is a
+refutation of *F*. And w(F′) ≤ max(3, tw(F′)) by Claim 7. So every
+unsatisfiable part of *F* has treewidth ≥ *e*(G) once *e*(G) > 3.
+
+**What this does to A\*.** On these formulas A\* is still correct (Claim 6),
+but it must climb to width w(F) = Ω(n). Ben-Sasson and Wigderson's size–width
+relation, S ≥ exp(Ω((w(F) − 3)²/n)) for *any* resolution refutation, then
+forces exp(Ω(n)) clauses. A\* derives at least as many clauses as the
+refutation it finds, so its running time is 2^Ω(n). The algorithm is not
+merely slow on badly chosen orders; it is exponential on an explicit family.
+
+**Evidence.**
+- [x] **measurement against both theorems:** for Tseitin formulas of the 6 named
+  3-regular graphs and 35 random ones (|V| ≤ 16), the measured width of A_k
+  always satisfies **e(G) ≤ w ≤ max(3, iw)**, where iw is the induced width of
+  a min-fill order. Davis–Putnam along that order refutes every formula
+  without exceeding iw. No graph violated either inequality; a violation
+  would have meant a bug in my code or a misreading of a theorem.
+- [x] **growth along the cages** K₄, K₃,₃, Petersen, Heawood (girth 3, 4, 5, 6):
+
+  | graph | *n* | *e*(G) | measured w | iw | clauses kept by A\* at width w | seconds |
+  |---|---|---|---|---|---|---|
+  | K₄ | 6 | 4 | 4 | 4 | 291 | 0.003 |
+  | K₃,₃ | 9 | 4 | 5 | 5 | 2 937 | 0.04 |
+  | Petersen | 15 | 5 | 6 | 7 | 54 573 | 2.8 |
+  | Heawood | 21 | 6 | 7 | 8 | 656 004 | 154 |
+
+  Below the needed width the work stays small (e.g. 4 032 clauses for Heawood
+  at k = 6, a polynomial-size closure as Claim 1 promises). The jump comes from
+  having to raise *k*.
+- [x] **what the measurements do *not* show:** random 3-regular graphs with
+  |V| ≤ 24 still have *e*(G) between 1 and 6, and measured w ≤ 6. At these
+  sizes they are not yet visibly good expanders. The claim "w grows linearly"
+  rests on the two theorems, not on my numbers. The numbers only check the
+  theorems and my code against each other (handout §8, growth-rate honesty).
+- [ ] counterexample: there is no single counterexample to "w(F) ≤ k₀" valid
+  for all *k*₀ (every finite formula has some finite width). The refutation is
+  the infinite family above.
+
+**Scripts that demonstrate it:** `experiments/width_growth.py` →
+`results/width_growth.json`. `width_resolution.refutable` is checked against the
+naive closure by `experiments/check_closure.py`.
+
+---
+
 ## The two questions every attempt must answer
 
 **1. Does my argument also apply to a problem known to be in P?**
@@ -130,3 +204,6 @@ Choosing the order cannot help on such formulas.
 | Width 3 is enough (Lemma 5) | *F*₅ (5 variables) and Tseitin(K₄) (6 variables) are unsatisfiable with □ ∉ Cl₃ | `cex_lemma5.py` part C, `min_counterexample.py` |
 | A clever variable order rescues G | on an unsatisfiable formula with □ ∉ Cl₃, every order fails; checked on all 720 / 120 orders | `cex_lemma5.py` part C |
 | "Tested on thousands of small random cases, so it holds" | ~5900 random unsatisfiable formulas and their cores (n = 5, 6) found no counterexample, yet one exists at n = 5 | `cex_lemma5.py` part B vs `min_counterexample.py` |
+| A fixed larger width (A₄, A₅, …) | Heawood needs 7; for any *k* a Tseitin formula of an expander needs more (Ben-Sasson–Wigderson + Bollobás) | GAP 3, `width_growth.py` |
+| Adaptive width A\* | correct, but needs width Ω(n), so time 2^Ω(n), on Tseitin formulas of expanders | GAP 3 |
+| "Contradictions have a bounded-treewidth core" (8a) | every unsatisfiable part of those formulas has treewidth ≥ *e*(G) (Claim 7 + BSW) | GAP 3 |
