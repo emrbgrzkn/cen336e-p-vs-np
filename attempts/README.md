@@ -43,3 +43,25 @@ size–width relation that means 2^Ω(n) clauses. Heawood already takes
 **What killed it:** in Tseitin(G), every unsatisfiable subformula has
 treewidth ≥ e(G) (Claim 7 + Ben-Sasson–Wigderson).
 **Evidence:** GAP 3.
+
+## 2026-12-24 — black-box search with a polynomial budget
+**What I hoped:** a local search that evaluates n³ assignments and then gives up
+would be right "almost always".
+**What killed it:** an adversary that answers "does not satisfy" to every query
+keeps both answers possible until all 2^n assignments have been asked. The n³
+search is fooled for every n ≥ 6, on a concrete formula the adversary prints.
+This is the adversary behind the Baker–Gill–Solovay oracle, which is why a
+P = NP algorithm has to read the clauses (A_k does).
+**Evidence:** `experiments/blackbox_oracle.py`, GAP_ANALYSIS question 2.
+
+## 2026-12-24 — add Gaussian elimination as an extra rule (considered, not built)
+**What I hoped:** Tseitin formulas are the family that kills A\*, and they are
+linear systems, so detect parity constraints and eliminate them (as
+`gauss_vs_dpll.py` already does).
+**Why I stopped:** it removes this family and moves the wall rather than
+removing it. The pigeonhole formulas are exponentially hard for resolution
+(Haken 1985) and are not parity systems. Every proof system with a known lower
+bound has some hard family, and for the strongest systems no lower bound is
+known at all (Cook–Reckhow 1979; see GAP_ANALYSIS question 2). Building it
+would only have shown the next family.
+**Evidence:** reasoning only, no experiment.

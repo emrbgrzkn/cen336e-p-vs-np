@@ -52,9 +52,9 @@ of it can keep the running time polynomial.
 
 | | |
 |---|---|
-| Current status | Lemma 5 refuted (GAP 1, GAP 2); the repair with growing width (Lemma 8) refuted too (GAP 3). Next: does the obstacle say anything about NP-hardness? (Gaussian elimination vs DPLL on the same formulas) |
+| Current status | Lemma 5 refuted (GAP 1, GAP 2); the repair with growing width (Lemma 8) refuted (GAP 3); both questions and the barrier section answered. Next: the AI proof exercise, then the report |
 | Main gap | Bounded-width resolution cannot decide 3-SAT. The smallest counterexample has 5 variables (*F*₅). Tseitin formulas of expanders need width Ω(n) (Ben-Sasson–Wigderson), so the adaptive repair takes 2^Ω(n) time. |
-| Last updated | 2026-12-23 |
+| Last updated | 2026-12-24 |
 
 ## How to reproduce my results
 
@@ -72,6 +72,10 @@ python experiments/check_closure.py --trials 1500                 # both closure
 python experiments/cex_lemma5.py --out results/cex_lemma5.json    # claims 3-4 checked; both counterexamples
 python experiments/min_counterexample.py --n 4 5 --out results/min_counterexample.json   # smallest n = 5
 python experiments/width_growth.py --out results/width_growth.json # e(G) <= w <= iw; ~3 min (Heawood)
+python experiments/gauss_vs_dpll.py --out results/gauss_vs_dpll.json   # same CNFs: Gauss O(n) vs DPLL 2^(n/3); ~8 min
+python experiments/dpll.py --scale --ratio 4.26 --ns 10 20 30 40 50 60 70 80 90 100 110 120 --instances 30 --out results/scale.json
+python experiments/growth_fit.py --out results/growth_fit.json    # exp vs poly fits + hold-out test
+python experiments/blackbox_oracle.py --out results/blackbox_oracle.json   # adversary: 2^n queries
 ```
 
 > One line per figure in the report will be added here as the figures are made.
