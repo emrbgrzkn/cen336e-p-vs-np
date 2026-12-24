@@ -1,0 +1,398 @@
+[
+ {
+  "n": 4,
+  "strategy": "brute force",
+  "queries": 16,
+  "all_assignments": 16,
+  "answer": "UNSAT",
+  "fooled": false
+ },
+ {
+  "n": 4,
+  "strategy": "random order",
+  "queries": 16,
+  "all_assignments": 16,
+  "answer": "UNSAT",
+  "fooled": false
+ },
+ {
+  "n": 4,
+  "strategy": "local search, n^3 queries",
+  "queries": 16,
+  "all_assignments": 16,
+  "answer": "UNSAT",
+  "fooled": false
+ },
+ {
+  "n": 6,
+  "strategy": "brute force",
+  "queries": 64,
+  "all_assignments": 64,
+  "answer": "UNSAT",
+  "fooled": false
+ },
+ {
+  "n": 6,
+  "strategy": "random order",
+  "queries": 64,
+  "all_assignments": 64,
+  "answer": "UNSAT",
+  "fooled": false
+ },
+ {
+  "n": 6,
+  "strategy": "local search, n^3 queries",
+  "queries": 61,
+  "all_assignments": 64,
+  "answer": "UNSAT",
+  "fooled": true,
+  "revealed_instance": [
+   [
+    -1
+   ],
+   [
+    -2
+   ],
+   [
+    3
+   ],
+   [
+    4
+   ],
+   [
+    5
+   ],
+   [
+    -6
+   ]
+  ],
+  "true_answer": "SAT",
+  "A3_answer": "SAT",
+  "A3_seconds": 7.6e-05
+ },
+ {
+  "n": 8,
+  "strategy": "brute force",
+  "queries": 256,
+  "all_assignments": 256,
+  "answer": "UNSAT",
+  "fooled": false
+ },
+ {
+  "n": 8,
+  "strategy": "random order",
+  "queries": 256,
+  "all_assignments": 256,
+  "answer": "UNSAT",
+  "fooled": false
+ },
+ {
+  "n": 8,
+  "strategy": "local search, n^3 queries",
+  "queries": 208,
+  "all_assignments": 256,
+  "answer": "UNSAT",
+  "fooled": true,
+  "revealed_instance": [
+   [
+    1
+   ],
+   [
+    -2
+   ],
+   [
+    -3
+   ],
+   [
+    4
+   ],
+   [
+    -5
+   ],
+   [
+    -6
+   ],
+   [
+    -7
+   ],
+   [
+    -8
+   ]
+  ],
+  "true_answer": "SAT",
+  "A3_answer": "SAT",
+  "A3_seconds": 5.2e-05
+ },
+ {
+  "n": 10,
+  "strategy": "brute force",
+  "queries": 1024,
+  "all_assignments": 1024,
+  "answer": "UNSAT",
+  "fooled": false
+ },
+ {
+  "n": 10,
+  "strategy": "random order",
+  "queries": 1024,
+  "all_assignments": 1024,
+  "answer": "UNSAT",
+  "fooled": false
+ },
+ {
+  "n": 10,
+  "strategy": "local search, n^3 queries",
+  "queries": 567,
+  "all_assignments": 1024,
+  "answer": "UNSAT",
+  "fooled": true,
+  "revealed_instance": [
+   [
+    -1
+   ],
+   [
+    -2
+   ],
+   [
+    -3
+   ],
+   [
+    -4
+   ],
+   [
+    -5
+   ],
+   [
+    -6
+   ],
+   [
+    -7
+   ],
+   [
+    -8
+   ],
+   [
+    -9
+   ],
+   [
+    -10
+   ]
+  ],
+  "true_answer": "SAT",
+  "A3_answer": "SAT",
+  "A3_seconds": 5.4e-05
+ },
+ {
+  "n": 12,
+  "strategy": "brute force",
+  "queries": 4096,
+  "all_assignments": 4096,
+  "answer": "UNSAT",
+  "fooled": false
+ },
+ {
+  "n": 12,
+  "strategy": "random order",
+  "queries": 4096,
+  "all_assignments": 4096,
+  "answer": "UNSAT",
+  "fooled": false
+ },
+ {
+  "n": 12,
+  "strategy": "local search, n^3 queries",
+  "queries": 1274,
+  "all_assignments": 4096,
+  "answer": "UNSAT",
+  "fooled": true,
+  "revealed_instance": [
+   [
+    -1
+   ],
+   [
+    -2
+   ],
+   [
+    -3
+   ],
+   [
+    -4
+   ],
+   [
+    -5
+   ],
+   [
+    -6
+   ],
+   [
+    -7
+   ],
+   [
+    -8
+   ],
+   [
+    -9
+   ],
+   [
+    -10
+   ],
+   [
+    -11
+   ],
+   [
+    -12
+   ]
+  ],
+  "true_answer": "SAT",
+  "A3_answer": "SAT",
+  "A3_seconds": 7.1e-05
+ },
+ {
+  "n": 14,
+  "strategy": "brute force",
+  "queries": 16384,
+  "all_assignments": 16384,
+  "answer": "UNSAT",
+  "fooled": false
+ },
+ {
+  "n": 14,
+  "strategy": "random order",
+  "queries": 16384,
+  "all_assignments": 16384,
+  "answer": "UNSAT",
+  "fooled": false
+ },
+ {
+  "n": 14,
+  "strategy": "local search, n^3 queries",
+  "queries": 2306,
+  "all_assignments": 16384,
+  "answer": "UNSAT",
+  "fooled": true,
+  "revealed_instance": [
+   [
+    -1
+   ],
+   [
+    -2
+   ],
+   [
+    -3
+   ],
+   [
+    -4
+   ],
+   [
+    -5
+   ],
+   [
+    -6
+   ],
+   [
+    -7
+   ],
+   [
+    -8
+   ],
+   [
+    -9
+   ],
+   [
+    -10
+   ],
+   [
+    -11
+   ],
+   [
+    -12
+   ],
+   [
+    -13
+   ],
+   [
+    -14
+   ]
+  ],
+  "true_answer": "SAT",
+  "A3_answer": "SAT",
+  "A3_seconds": 8.7e-05
+ },
+ {
+  "n": 16,
+  "strategy": "brute force",
+  "queries": 65536,
+  "all_assignments": 65536,
+  "answer": "UNSAT",
+  "fooled": false
+ },
+ {
+  "n": 16,
+  "strategy": "random order",
+  "queries": 65536,
+  "all_assignments": 65536,
+  "answer": "UNSAT",
+  "fooled": false
+ },
+ {
+  "n": 16,
+  "strategy": "local search, n^3 queries",
+  "queries": 3680,
+  "all_assignments": 65536,
+  "answer": "UNSAT",
+  "fooled": true,
+  "revealed_instance": [
+   [
+    -1
+   ],
+   [
+    -2
+   ],
+   [
+    -3
+   ],
+   [
+    -4
+   ],
+   [
+    -5
+   ],
+   [
+    -6
+   ],
+   [
+    -7
+   ],
+   [
+    -8
+   ],
+   [
+    -9
+   ],
+   [
+    -10
+   ],
+   [
+    -11
+   ],
+   [
+    -12
+   ],
+   [
+    -13
+   ],
+   [
+    -14
+   ],
+   [
+    -15
+   ],
+   [
+    -16
+   ]
+  ],
+  "true_answer": "SAT",
+  "A3_answer": "SAT",
+  "A3_seconds": 0.000107
+ }
+]
