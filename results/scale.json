@@ -1,0 +1,112 @@
+{
+ "scale": [
+  {
+   "n": 10,
+   "ratio": 4.26,
+   "instances": 30,
+   "median_seconds": 0.00016057899999566416,
+   "mean_seconds": 0.0001779893666650878,
+   "median_decisions": 4.0,
+   "mean_decisions": 4.133333333333334
+  },
+  {
+   "n": 20,
+   "ratio": 4.26,
+   "instances": 30,
+   "median_seconds": 0.0005994994999980463,
+   "mean_seconds": 0.0006839305999970217,
+   "median_decisions": 7.5,
+   "mean_decisions": 8.333333333333334
+  },
+  {
+   "n": 30,
+   "ratio": 4.26,
+   "instances": 30,
+   "median_seconds": 0.0007395534999972142,
+   "mean_seconds": 0.0017836356666663278,
+   "median_decisions": 10.0,
+   "mean_decisions": 14.033333333333333
+  },
+  {
+   "n": 40,
+   "ratio": 4.26,
+   "instances": 30,
+   "median_seconds": 0.004251633500004459,
+   "mean_seconds": 0.0058415955333326035,
+   "median_decisions": 23.5,
+   "mean_decisions": 30.1
+  },
+  {
+   "n": 50,
+   "ratio": 4.26,
+   "instances": 30,
+   "median_seconds": 0.018109248999991223,
+   "mean_seconds": 0.01797947566666759,
+   "median_decisions": 61.0,
+   "mean_decisions": 64.53333333333333
+  },
+  {
+   "n": 60,
+   "ratio": 4.26,
+   "instances": 30,
+   "median_seconds": 0.03273194249999278,
+   "mean_seconds": 0.03647676136666576,
+   "median_decisions": 81.0,
+   "mean_decisions": 98.86666666666666
+  },
+  {
+   "n": 70,
+   "ratio": 4.26,
+   "instances": 30,
+   "median_seconds": 0.10564925750000498,
+   "mean_seconds": 0.1255765612666617,
+   "median_decisions": 155.0,
+   "mean_decisions": 189.43333333333334
+  },
+  {
+   "n": 80,
+   "ratio": 4.26,
+   "instances": 30,
+   "median_seconds": 0.3233660009999966,
+   "mean_seconds": 0.35376265003333174,
+   "median_decisions": 318.5,
+   "mean_decisions": 397.2
+  },
+  {
+   "n": 90,
+   "ratio": 4.26,
+   "instances": 30,
+   "median_seconds": 0.22437088949999406,
+   "mean_seconds": 0.4799811944999997,
+   "median_decisions": 254.5,
+   "mean_decisions": 582.3
+  },
+  {
+   "n": 100,
+   "ratio": 4.26,
+   "instances": 30,
+   "median_seconds": 1.073655451499988,
+   "mean_seconds": 1.154558360599996,
+   "median_decisions": 878.0,
+   "mean_decisions": 1145.3333333333333
+  },
+  {
+   "n": 110,
+   "ratio": 4.26,
+   "instances": 30,
+   "median_seconds": 1.2297983719999905,
+   "mean_seconds": 2.3799197763000013,
+   "median_decisions": 1122.5,
+   "mean_decisions": 1778.2333333333333
+  },
+  {
+   "n": 120,
+   "ratio": 4.26,
+   "instances": 30,
+   "median_seconds": 4.678469975000041,
+   "mean_seconds": 5.429794109066667,
+   "median_decisions": 3365.0,
+   "mean_decisions": 4179.233333333334
+  }
+ ]
+}

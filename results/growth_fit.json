@@ -1,0 +1,227 @@
+{
+ "DPLL decisions (+1), unsatisfiable Tseitin, random 3-regular, median of seeds": {
+  "n": [
+   6,
+   9,
+   12,
+   15,
+   18,
+   21,
+   24,
+   27,
+   30,
+   33,
+   36,
+   39,
+   42,
+   45,
+   48,
+   51
+  ],
+  "y": [
+   8,
+   16,
+   32,
+   64,
+   128,
+   256,
+   512,
+   1536,
+   3072,
+   4096,
+   12288,
+   24576,
+   32768,
+   65536,
+   131072,
+   262144
+  ],
+  "exponential": {
+   "formula": "y = 2.07 * 1.2629^n",
+   "base_per_variable": 1.2629,
+   "doubling_every_n": 2.97,
+   "r2_log": 0.9972
+  },
+  "polynomial": {
+   "formula": "y = 0.00014 * n^5.09",
+   "degree": 5.09,
+   "r2_log": 0.9308
+  },
+  "holdout": {
+   "fit_on_n": [
+    6,
+    9,
+    12,
+    15,
+    18,
+    21,
+    24,
+    27
+   ],
+   "predict_n": [
+    30,
+    33,
+    36,
+    39,
+    42,
+    45,
+    48,
+    51
+   ],
+   "exponential_typical_factor_off": 1.32,
+   "polynomial_typical_factor_off": 10.38
+  }
+ },
+ "Gaussian elimination row operations (+1), same formulas": {
+  "n": [
+   6,
+   9,
+   12,
+   15,
+   18,
+   21,
+   24,
+   27,
+   30,
+   33,
+   36,
+   39,
+   42,
+   45,
+   48,
+   51,
+   54,
+   150,
+   300,
+   750,
+   1500,
+   3000
+  ],
+  "y": [
+   4,
+   6,
+   8,
+   10,
+   12,
+   14,
+   16,
+   18,
+   20,
+   22,
+   24,
+   26,
+   28,
+   30,
+   32,
+   34,
+   36,
+   100,
+   200,
+   500,
+   1000,
+   2000
+  ],
+  "exponential": {
+   "formula": "y = 21 * 1.0019^n",
+   "base_per_variable": 1.0019,
+   "doubling_every_n": 363.08,
+   "r2_log": 0.6847
+  },
+  "polynomial": {
+   "formula": "y = 0.667 * n^1.00",
+   "degree": 1.0,
+   "r2_log": 1.0
+  },
+  "holdout": {
+   "fit_on_n": [
+    6,
+    9,
+    12,
+    15,
+    18,
+    21,
+    24,
+    27,
+    30,
+    33,
+    36
+   ],
+   "predict_n": [
+    39,
+    42,
+    45,
+    48,
+    51,
+    54,
+    150,
+    300,
+    750,
+    1500,
+    3000
+   ],
+   "exponential_typical_factor_off": 501799019615.58,
+   "polynomial_typical_factor_off": 1.0
+  }
+ },
+ "DPLL mean decisions (+1), random 3-SAT at m/n = 4.26 (starter scale run)": {
+  "n": [
+   10,
+   20,
+   30,
+   40,
+   50,
+   60,
+   70,
+   80,
+   90,
+   100,
+   110,
+   120
+  ],
+  "y": [
+   5.133333333333334,
+   9.333333333333334,
+   15.033333333333333,
+   31.1,
+   65.53333333333333,
+   99.86666666666666,
+   190.43333333333334,
+   398.2,
+   583.3,
+   1146.3333333333333,
+   1779.2333333333333,
+   4180.233333333334
+  ],
+  "exponential": {
+   "formula": "y = 2.8 * 1.0620^n",
+   "base_per_variable": 1.062,
+   "doubling_every_n": 11.52,
+   "r2_log": 0.9981
+  },
+  "polynomial": {
+   "formula": "y = 0.00288 * n^2.72",
+   "degree": 2.72,
+   "r2_log": 0.8962
+  },
+  "holdout": {
+   "fit_on_n": [
+    10,
+    20,
+    30,
+    40,
+    50,
+    60
+   ],
+   "predict_n": [
+    70,
+    80,
+    90,
+    100,
+    110,
+    120
+   ],
+   "exponential_typical_factor_off": 1.1,
+   "polynomial_typical_factor_off": 5.57
+  }
+ }
+}
