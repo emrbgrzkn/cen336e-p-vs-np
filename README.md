@@ -58,10 +58,11 @@ of it can keep the running time polynomial.
 
 ## How to reproduce my results
 
+Starter solver from the handout:
+
 ```
 python experiments/dpll.py --demo
 python experiments/dpll.py --sweep --n 30 --out results/sweep_30.json
-python experiments/dpll.py --scale --ratio 4.26 --out results/scale.json
 ```
 
 My experiments (Python 3.10+, standard library only):
@@ -78,8 +79,14 @@ python experiments/growth_fit.py --out results/growth_fit.json    # exp vs poly 
 python experiments/blackbox_oracle.py --out results/blackbox_oracle.json   # adversary: 2^n queries
 ```
 
-> One line per figure in the report will be added here as the figures are made.
-> matplotlib is needed only for plotting.
+Figures in the report (need matplotlib; they only read the JSON files written above):
+
+```
+python experiments/plot_figures.py   # figures/fig1_width.png = Figure 1, figures/fig2_growth.png = Figure 2
+```
+
+Figure 1 is drawn from `results/width_growth.json`; Figure 2 from
+`results/gauss_vs_dpll.json` and `results/scale.json`.
 
 ## Files
 
