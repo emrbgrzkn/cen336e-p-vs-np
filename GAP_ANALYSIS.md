@@ -132,8 +132,9 @@ just unproved. Two published theorems refute it:
    width ≥ *e*(G). Here *e*(G) is the fewest edges leaving a vertex set *S* with
    |V|/3 ≤ |S| ≤ 2|V|/3.
 2. **Bollobás (1988).** With probability → 1, a random 3-regular graph has
-   edge-isoperimetric number at least a constant *c* > 0 (his bound gives
-   *c* ≈ 0.18). Every set of *u* ≤ |V|/2 vertices sends out ≥ *c·u* edges, so
+   edge-isoperimetric number at least a constant *c* > 0. (Only *c* > 0 is
+   used below; I removed a numerical value of *c* that I had not checked against
+   the paper.) Every set of *u* ≤ |V|/2 vertices sends out ≥ *c·u* edges, so
    *e*(G) ≥ *c*·|V|/3.
 
 For a 3-regular *G*, Tseitin(*G*) is a 3-CNF with *n* = 3|V|/2 variables and
